@@ -1,0 +1,1 @@
+management secret synthetic procedure

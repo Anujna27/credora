@@ -1,0 +1,98 @@
+{
+  "documents": {
+    "doc_35d34c0b59d949a69d26730dcd475767": {
+      "document_title": "employee synthetic",
+      "category": null,
+      "issuing_authority": null,
+      "effective_from": null,
+      "valid_to": null,
+      "document_version": null,
+      "access_level": "employee",
+      "allowed_roles": [
+        "employee"
+      ],
+      "bank": null,
+      "product": null,
+      "region": null,
+      "jurisdiction": null,
+      "document_id": "doc_35d34c0b59d949a69d26730dcd475767",
+      "filename": "employee.txt",
+      "file_hash": "5206249100a0f2d11dd0e6bf90076f86e85dd53be0468e7c7452d5c3adda13a1",
+      "status": "indexed",
+      "chunk_count": 1
+    },
+    "doc_f35c2df706784f79b228bc4ff451cfc1": {
+      "document_title": "management synthetic",
+      "category": null,
+      "issuing_authority": null,
+      "effective_from": null,
+      "valid_to": null,
+      "document_version": null,
+      "access_level": "management",
+      "allowed_roles": [
+        "management"
+      ],
+      "bank": null,
+      "product": null,
+      "region": null,
+      "jurisdiction": null,
+      "document_id": "doc_f35c2df706784f79b228bc4ff451cfc1",
+      "filename": "management.txt",
+      "file_hash": "cba47f8752f10aacb7cad3a5410ac5f649e68b74043684d7a4f2ee67ab9a65e6",
+      "status": "indexed",
+      "chunk_count": 1
+    }
+  },
+  "chunks": {
+    "doc_35d34c0b59d949a69d26730dcd475767:0": {
+      "document_title": "employee synthetic",
+      "category": null,
+      "issuing_authority": null,
+      "effective_from": null,
+      "valid_to": null,
+      "document_version": null,
+      "access_level": "employee",
+      "allowed_roles": [
+        "employee"
+      ],
+      "bank": null,
+      "product": null,
+      "region": null,
+      "jurisdiction": null,
+      "chunk_id": "doc_35d34c0b59d949a69d26730dcd475767:0",
+      "document_id": "doc_35d34c0b59d949a69d26730dcd475767",
+      "text": "employee secret synthetic procedure",
+      "page_start": null,
+      "page_end": null,
+      "section": null,
+      "heading": null,
+      "chunk_index": 0,
+      "source_location": "paragraph 1"
+    },
+    "doc_f35c2df706784f79b228bc4ff451cfc1:0": {
+      "document_title": "management synthetic",
+      "category": null,
+      "issuing_authority": null,
+      "effective_from": null,
+      "valid_to": null,
+      "document_version": null,
+      "access_level": "management",
+      "allowed_roles": [
+        "management"
+      ],
+      "bank": null,
+      "product": null,
+      "region": null,
+      "jurisdiction": null,
+      "chunk_id": "doc_f35c2df706784f79b228bc4ff451cfc1:0",
+      "document_id": "doc_f35c2df706784f79b228bc4ff451cfc1",
+      "text": "management secret synthetic procedure",
+      "page_start": null,
+      "page_end": null,
+      "section": null,
+      "heading": null,
+      "chunk_index": 0,
+      "source_location": "paragraph 1"
+    }
+  }
+}
