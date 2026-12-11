@@ -19,6 +19,9 @@ class AnswerEngineConfig:
     min_retrieval_score: float = 0.35
     high_relevance_score: float = 0.70
     log_level: str = "INFO"
+    retrieval_base_url: str = "http://localhost:8001"
+    retrieval_timeout_seconds: float = 10.0
+    internal_service_token: str | None = None
 
     @classmethod
     def from_env(cls) -> "AnswerEngineConfig":
@@ -36,4 +39,7 @@ class AnswerEngineConfig:
             min_retrieval_score=float(os.getenv("MIN_RETRIEVAL_SCORE", "0.35")),
             high_relevance_score=float(os.getenv("HIGH_RETRIEVAL_SCORE", "0.70")),
             log_level=os.getenv("LOG_LEVEL", "INFO"),
+            retrieval_base_url=os.getenv("RETRIEVAL_BASE_URL", "http://localhost:8001"),
+            retrieval_timeout_seconds=float(os.getenv("RETRIEVAL_TIMEOUT_SECONDS", "10.0")),
+            internal_service_token=os.getenv("INTERNAL_SERVICE_TOKEN") or None,
         )

@@ -5,11 +5,11 @@ from __future__ import annotations
 from fastapi import APIRouter, FastAPI
 
 from .engine import AnswerEngine
-from .schemas import AnswerRequest, AnswerResponse
+from .schemas import AnswerRequest, AnswerResponse, AskRequest
 
 
 def create_answer_router(engine: AnswerEngine | None = None) -> APIRouter:
-    """Create the FastAPI router exposing POST /internal/answer."""
+    """Create the FastAPI router exposing /internal/answer and /api/ask."""
     router = APIRouter(tags=["answer-engine"])
     active_engine = engine or AnswerEngine()
 
@@ -20,6 +20,11 @@ def create_answer_router(engine: AnswerEngine | None = None) -> APIRouter:
         Authorization MUST be enforced by the trusted backend before calling this endpoint.
         """
         return active_engine.generate_answer(request, caller_is_trusted=True)
+
+    @router.post("/api/ask", response_model=AnswerResponse)
+    def ask_question(request: AskRequest) -> AnswerResponse:
+        """Orchestrated endpoint: calls Person 1's /internal/retrieve then AnswerEngine."""
+        return active_engine.ask_with_retrieval(request, verified_user_role="customer")
 
     return router
 

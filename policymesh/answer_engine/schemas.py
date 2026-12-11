@@ -88,6 +88,28 @@ class AnswerRequest(BaseModel):
         return cleaned
 
 
+class AskRequest(BaseModel):
+    """Public/orchestrated request payload for POST /api/ask (calls Person 1 retrieval)."""
+
+    question: str = Field(..., min_length=1, max_length=4000)
+    conversation_id: str | None = None
+    answer_mode: AnswerMode = AnswerMode.DETAILED
+    customer_context: dict[str, Any] = Field(default_factory=dict)
+    conversation_history: list[ConversationTurn] = Field(default_factory=list)
+    reference_date: date | None = None
+    user_role: str = Field(default="customer", min_length=1)
+    top_k: int = Field(default=5, ge=1, le=20)
+    filters: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("question")
+    @classmethod
+    def strip_ask_question(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Question must not be empty.")
+        return cleaned
+
+
 class Citation(BaseModel):
     """Validated citation linking an answer claim to a retrieved chunk."""
 

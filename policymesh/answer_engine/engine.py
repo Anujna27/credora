@@ -11,9 +11,11 @@ from .evidence import assess_evidence
 from .guardrails import apply_banking_guardrails
 from .llm_client import GeminiLLMClient, LLMClient, LLMError
 from .prompts import SYSTEM_PROMPT, build_user_prompt
+from .retrieval_client import HttpRetrievalClient, RetrievalClient, RetrievalError
 from .schemas import (
     AnswerRequest,
     AnswerResponse,
+    AskRequest,
     ConfidenceLabel,
     ConflictingEvidence,
     EvidenceStatus,
@@ -54,9 +56,62 @@ class AnswerEngine:
         self,
         config: AnswerEngineConfig | None = None,
         llm_client: LLMClient | None = None,
+        retrieval_client: RetrievalClient | None = None,
     ) -> None:
         self._config = config or AnswerEngineConfig.from_env()
         self._llm = llm_client or GeminiLLMClient(self._config)
+        self._retrieval = retrieval_client or HttpRetrievalClient(self._config)
+
+    def ask_with_retrieval(
+        self,
+        request: AskRequest,
+        verified_user_role: str = "customer",
+    ) -> AnswerResponse:
+        """Call Person 1's /internal/retrieve and generate a grounded answer.
+
+        Never trusts client-supplied user_role; uses server-verified role only.
+        """
+        try:
+            retrieval_result = self._retrieval.retrieve(
+                query=request.question,
+                user_role=verified_user_role,
+                top_k=request.top_k,
+                filters={},
+            )
+        except RetrievalError as exc:
+            logger.error("Retrieval failed: %s", exc)
+            return AnswerResponse(
+                answer=(
+                    "The policy retrieval service is temporarily unavailable. "
+                    "Please try again later."
+                ),
+                state=ResponseState.UNSUPPORTED,
+                evidence_status=EvidenceStatus.INSUFFICIENT,
+                confidence_label=ConfidenceLabel.INSUFFICIENT,
+                citations=[],
+                missing_information=["Unable to retrieve policy evidence due to service error."],
+                conflicting_evidence=[],
+                uncertainty=str(exc),
+                follow_up_questions=[],
+                suggested_actions=[],
+                guardrail_flags=["RETRIEVAL_SERVICE_ERROR"],
+                policy_version_notes=[],
+                answer_mode=request.answer_mode,
+            )
+
+        answer_req = AnswerRequest(
+            question=request.question,
+            conversation_id=request.conversation_id,
+            answer_mode=request.answer_mode,
+            customer_context=request.customer_context,
+            retrieved_chunks=retrieval_result.chunks,
+            conversation_history=request.conversation_history,
+            reference_date=request.reference_date,
+        )
+        response = self.generate_answer(answer_req, caller_is_trusted=True)
+        if retrieval_result.malformed_count > 0:
+            response.guardrail_flags.append("MALFORMED_RETRIEVAL_CHUNK")
+        return response
 
     def generate_answer(
         self,
