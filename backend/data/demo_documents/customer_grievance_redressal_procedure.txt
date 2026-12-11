@@ -1,0 +1,28 @@
+SYNTHETIC DEMONSTRATION DOCUMENT — NOT AN OFFICIAL BANK POLICY OR REGULATORY CIRCULAR.
+
+Document title: Customer Grievance Redressal Procedure
+Document ID: SYN-GRIEVANCE-001
+Version: 2025.1
+Effective date: 2025-02-15
+Issuing authority: Synthetic PolicyMesh Demonstration Bank
+Product/category: Customer service / grievances
+
+1. Raising a complaint
+
+Customers may raise a complaint through the approved branch, telephone or digital support channel. The complaint should state the account or service involved, the relevant date, a description of the issue and a preferred contact method. Customers should not include passwords or PINs.
+
+2. Complaint acknowledgement
+
+The support channel should provide a complaint reference when the complaint is registered. Customers should keep the reference for follow-up and should add new information to the same case where possible.
+
+3. Escalation procedure
+
+If the customer is dissatisfied with the response or does not receive an update within the communicated service period, the customer may escalate using the next approved grievance level and should quote the original complaint reference. The escalation record should identify the earlier response and the unresolved issue.
+
+4. Exceptions and urgent concerns
+
+Suspected account compromise or unauthorized activity should be reported immediately through the approved security channel. A service complaint should not delay urgent account-protection steps.
+
+5. Demonstration source note
+
+This is synthetic demonstration data for PolicyMesh. It is not an official grievance policy or regulatory requirement.

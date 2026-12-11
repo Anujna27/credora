@@ -1,0 +1,29 @@
+SYNTHETIC DEMONSTRATION DOCUMENT — NOT AN OFFICIAL BANK POLICY OR REGULATORY CIRCULAR.
+
+Document title: KYC Documentation Requirements
+Document ID: SYN-KYC-001
+Version: 2025.1
+Effective date: 2025-01-15
+Issuing authority: Synthetic PolicyMesh Demonstration Bank
+Product/category: KYC / customer onboarding
+
+1. Identity proof
+
+1.1 Acceptable examples
+For this synthetic demonstration, identity proof examples include a government identity card, passport or driving licence, subject to the approved verification process. The document must be legible and the details must match the application.
+
+2. Address proof
+
+An address document may be required when the identity document does not establish the current address. The customer should provide a recent accepted address record and should not alter or obscure the source document.
+
+3. Incomplete documentation
+
+If KYC documentation is incomplete, onboarding remains pending. The customer must be told which evidence is missing. Staff must not mark KYC complete solely because an application has been submitted.
+
+4. Exceptions
+
+Any exception must follow the approved review path and must include a reason and supporting evidence. The exception path does not remove the need for identity verification.
+
+5. Demonstration source note
+
+This is synthetic demonstration data and is not official KYC guidance or a regulatory circular.
