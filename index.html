@@ -3,121 +3,77 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Credora | Banking help</title>
-  <link rel="stylesheet" href="styles.css?v=auth-1">
-  <script src="firebase-config.js?v=auth-1" defer></script>
-  <script src="auth.js?v=auth-1" defer></script>
-  <script src="app.js?v=auth-1" defer></script>
+  <meta name="theme-color" content="#f7f6f2">
+  <title>Credora | Banking policy assistant</title>
+  <link rel="stylesheet" href="styles.css?v=simple-1">
+  <script src="firebase-config.js?v=simple-1" defer></script>
+  <script src="auth.js?v=simple-1" defer></script>
+  <script src="app.js?v=simple-1" defer></script>
 </head>
 <body>
-  <!-- Design pass using Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+  <!-- Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
   <main id="authScreen" class="auth-screen" aria-labelledby="authTitle">
     <section class="auth-card">
-      <div class="brand"><b aria-hidden="true">C</b> Credora</div>
+      <a class="brand" href="#" aria-label="Credora home"><span aria-hidden="true">C</span>Credora</a>
       <h1 id="authTitle">Sign in</h1>
-      <p class="intro">Use your Credora account to open the banking workspace</p>
+      <p class="auth-copy">Banking policy assistant</p>
+      <button id="googleSignIn" class="google-button" type="button" disabled><span class="google-mark" aria-hidden="true">G</span>Continue with Google</button>
+      <div class="divider"><span>or use email</span></div>
       <form id="loginForm">
-        <label>Email address<input id="loginEmail" name="email" type="email" autocomplete="username" required></label>
-        <label>Password<input id="loginPassword" name="password" type="password" autocomplete="current-password" required></label>
+        <label for="loginEmail">Email address</label>
+        <input id="loginEmail" name="email" type="email" autocomplete="username" placeholder="you@gmail.com" required>
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required>
         <button id="loginSubmit" class="primary" type="submit" disabled>Sign in</button>
-        <button id="resetPassword" type="button" disabled>Reset password</button>
       </form>
-      <p id="loginStatus" role="status">Checking sign-in availability…</p>
-      <button id="openDemo" class="outline" type="button" hidden>Open sample workspace</button>
+      <button id="createAccount" class="text-button" type="button" disabled>Create account</button>
+      <p id="loginStatus" role="status" aria-live="polite">Connecting to Firebase…</p>
     </section>
   </main>
+
   <div class="app" id="workspace" hidden>
-    <aside class="side" aria-label="Workspace">
-      <div class="brand"><b aria-hidden="true">C</b> Credora</div>
-      <button id="newChat" class="outline">New conversation</button>
-      <nav aria-label="Workspace">
-        <span class="active" aria-current="page">Ask Credora</span>
-        <button id="nav">Answer sources</button>
-        <button id="evalOpen">Evaluation dashboard</button>
-      </nav>
-      <div class="account"><span aria-hidden="true">C</span><div id="accountLabel">Demo customer</div></div>
-    </aside>
-    <main>
-      <header class="topbar">
-        <span class="desktop-label">Customer workspace</span><span class="mobile-brand">Credora</span>
-        <span class="demo-label" id="workspaceMode">Demo workspace</span>
-        <button id="signOut" class="outline" type="button">Sign out</button>
-        <button id="mobileNew" class="outline" aria-label="New conversation">New chat</button>
-        <button id="mobileSources" class="outline" aria-controls="sources" aria-expanded="false">Sources</button>
-      </header>
-      <div class="grid">
-        <section class="chat" aria-labelledby="title">
-          <div class="inner">
-            <h1 id="title">Banking help</h1>
-            <p class="intro">Ask about bank policies, check the source, and prepare your next step</p>
-            <div class="user" id="userQuestion"><small>Your question</small><p>My UPI transaction failed, but ₹2,000 was deducted. What should I do?</p></div>
-            <article class="answer" id="answer">
-              <div class="ah"><strong>Credora</strong><span class="badge">Sample answer</span></div>
-              <div class="body" id="answerBody" aria-live="polite">
-                <p>In this example, your account was debited even though the UPI payment failed. The demo policy describes these next steps:</p>
-                <ol>
-                  <li><strong>Check for a reversal.</strong> The sample guide uses one working day for this scenario.</li>
-                  <li><strong>Contact the bank if the debit remains.</strong> Include the transaction date, amount and reference number.</li>
-                  <li>Keep the transaction notification or statement for your records.</li>
-                </ol>
-              </div>
-              <footer><span class="source-count">2 sources used</span><button id="view" aria-controls="sources">View passages</button></footer>
-            </article>
-            <div class="action">
-              <div><strong>Prepare a complaint</strong><small>Add the transaction details and review the draft</small></div>
-              <button class="outline" id="draft">Open draft</button>
+    <header class="topbar">
+      <a class="brand" href="#"><span aria-hidden="true">C</span>Credora</a>
+      <div class="account-actions"><span id="accountLabel"></span><button id="signOut" class="quiet-button" type="button">Sign out</button></div>
+    </header>
+    <main class="workspace" aria-labelledby="workspaceTitle">
+      <section class="chat">
+        <div class="chat-heading">
+          <div><h1 id="workspaceTitle" tabindex="-1">Banking policy answers</h1><p>Ask about payments, accounts, loans, or bank procedures.</p></div>
+          <button id="newChat" class="quiet-button" type="button">New conversation</button>
+        </div>
+        <div class="conversation" aria-live="polite">
+          <div class="user" id="userQuestion"><p>My UPI payment failed, but money was deducted. What should I do?</p></div>
+          <article class="answer" id="answer">
+            <div class="answer-head"><strong>Credora</strong><span class="badge">Example response</span></div>
+            <div class="answer-body" id="answerBody">
+              <p>Check whether the amount is reversed. If it is still missing after one working day, contact your bank with the transaction date, amount, and reference number.</p>
             </div>
-            <div class="feedback"><span>Was this answer helpful?</span><button data-rating="up" class="outline">Yes</button><button data-rating="down" class="outline">No</button><span id="thanks" role="status"></span></div>
-            <form class="composer" id="ask">
-              <input id="q" placeholder="Ask a banking question" aria-label="Ask Credora a banking question">
-              <button class="primary" type="submit">Send</button>
-            </form>
-            <p class="fine">Credora cannot view your account or confirm a transaction outcome</p>
-          </div>
+            <footer><span class="source-count">2 sources</span><button id="view" class="text-button" type="button" aria-controls="sources">View sources</button></footer>
+          </article>
+        </div>
+        <form class="composer" id="ask">
+          <input id="q" placeholder="Ask a banking question" aria-label="Ask a banking question" required>
+          <button class="primary" type="submit">Send</button>
+        </form>
+        <p class="fine">Example answers use sample documents. Confirm important details with your bank.</p>
+      </section>
+      <aside class="sources" id="sources" aria-labelledby="sourcesTitle" tabindex="-1">
+        <div class="sources-head"><h2 id="sourcesTitle">Answer sources</h2><button id="closeSources" class="quiet-button" type="button">Close</button></div>
+        <p class="source-total" id="evidenceCount">2 supporting passages</p>
+        <div id="sourceList"></div>
+        <section class="passage" aria-label="Selected source passage">
+          <div class="passage-head"><strong id="doc">UPI Customer Help Guide</strong><span id="page">Page 12</span></div>
+          <blockquote id="quote">If a UPI transaction is unsuccessful and the account was debited, the amount should be credited back within one working day. If the reversal is not received, the customer may raise a complaint with the bank.</blockquote>
+          <button id="copy" class="text-button" type="button">Copy citation</button>
         </section>
-        <aside class="sources" id="sources" aria-labelledby="sourcesTitle" tabindex="-1">
-          <div class="sources-head"><h2 id="sourcesTitle">Answer sources</h2><button class="outline" id="closeSources">Close</button></div>
-          <p class="intro">Read the passages behind the answer</p>
-          <div id="evidenceSummary"><div><strong>Evidence</strong><span id="evidenceStatus">Sample</span></div><small id="evidenceCount">2 supporting passages</small></div>
-          <div id="sourceList"></div>
-          <div class="passage">
-            <div class="passage-head"><span>Supporting passage</span><span id="page">Page 12</span></div>
-            <blockquote id="quote">“Where a UPI transaction is unsuccessful and the customer’s account has been debited, the amount should be credited back within one working day. If the reversal is not received, the customer may raise a complaint with the bank, providing the transaction reference number.”</blockquote>
-            <div class="passage-foot"><span id="doc">UPI Customer Help Guide</span><button id="copy">Copy citation</button></div>
-          </div>
-          <details class="inspector">
-            <summary>Retrieval inspector</summary>
-            <p class="fine">Retrieved chunks and their search scores</p>
-            <div id="retrievalRows"></div>
-          </details>
-          <button class="eval-link" id="evalOpenPanel">Open evaluation dashboard</button>
-          <p class="fine">The demo uses sample documents. Check your bank’s official channels for current guidance.</p>
-        </aside>
-      </div>
+        <details class="inspector">
+          <summary>Retrieval details</summary>
+          <div id="retrievalRows"></div>
+        </details>
+      </aside>
     </main>
   </div>
   <p id="sessionStatus" class="session-status" role="status" hidden></p>
-  <dialog id="evaluation" aria-labelledby="evaluationTitle">
-    <div class="dialog-head"><h2 id="evaluationTitle">Evaluation dashboard</h2><button class="outline" id="evalClose">Close</button></div>
-    <p class="intro">Check whether answers cite the expected sources</p>
-    <div class="metrics">
-      <div><small>Reference questions</small><b id="evalCount">3</b></div>
-      <div><small>Citation coverage</small><b id="evalCoverage">—</b></div>
-      <div><small>Last run</small><b id="evalRunStatus">Not run</b></div>
-    </div>
-    <div id="goldenList"></div>
-    <div class="dialog-actions"><button class="primary" id="runEval">Run evaluation</button><small id="evalNote" role="status">Connect the evaluation service to measure results</small></div>
-  </dialog>
-  <dialog id="modal" aria-labelledby="draftTitle">
-    <div class="dialog-head"><h2 id="draftTitle">Complaint draft</h2><button class="outline" id="close">Close</button></div>
-    <p class="intro">Add transaction details and review the draft before sending</p>
-    <div class="draft-fields">
-      <label>Transaction date<input id="date" type="date"></label>
-      <label>Reference number<input id="ref"></label>
-    </div>
-    <label>Bank name<input id="bank"></label>
-    <label>Complaint<textarea id="draftText" rows="9"></textarea></label>
-    <div class="dialog-actions"><button class="outline" id="generateDraft">Generate with Credora</button><button class="primary" id="copyDraft">Copy draft</button><small id="status" role="status"></small></div>
-  </dialog>
 </body>
 </html>
