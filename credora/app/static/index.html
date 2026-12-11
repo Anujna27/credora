@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PolicyMesh Decision Support</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <strong>PolicyMesh</strong>
+      <span>Customer Decision Support</span>
+    </div>
+    <span class="secure-badge">Secure banking assistant</span>
+  </header>
+
+  <main>
+    <aside class="sidebar" aria-label="Features">
+      <button class="nav-btn active" data-view="actions">Suggested actions</button>
+      <button class="nav-btn" data-view="checklists">Document checklists</button>
+      <button class="nav-btn" data-view="drafts">Draft communications</button>
+      <button class="nav-btn" data-view="eligibility">Loan eligibility</button>
+      <button class="nav-btn" data-view="simulate">What-if loan simulator</button>
+    </aside>
+
+    <section class="content">
+      <div id="loading" class="loading hidden">Processing...</div>
+      <div id="error" class="error hidden" role="alert"></div>
+      <details class="rag-panel">
+        <summary>RAG answer and source context (optional)</summary>
+        <p>Paste the JSON response from the trusted answer engine. Citations are preserved; the dashboard does not retrieve or invent policy.</p>
+        <label>Customer access token (provided by the host login)
+          <input id="customer-token" type="password" autocomplete="off" placeholder="Optional outside development mode">
+        </label>
+        <textarea id="rag-context-json" placeholder='{"answer":"...","state":"VERIFIED","citations":[{"document_id":"...","document_title":"...","page":1,"section":"...","chunk_id":"...","quoted_passage":"..."}]}'></textarea>
+      </details>
+
+      <section id="actions" class="view">
+        <h1>Customer actions</h1>
+        <p class="subtitle">Get safe next steps from the RAG-generated answer.</p>
+        <label>Customer query
+          <textarea id="action-query">My money was deducted, but the receiver hasn't received it. What should I do?</textarea>
+        </label>
+        <label>RAG answer and policy context
+          <textarea id="action-answer" placeholder="Paste the RAG answer here"></textarea>
+        </label>
+        <button class="primary" id="suggest-btn">Suggest actions</button>
+        <div id="suggestions" class="cards"></div>
+      </section>
+
+      <section id="checklists" class="view hidden">
+        <h1>Document checklist</h1>
+        <div class="form-grid">
+          <label>Checklist type
+            <select id="checklist-type">
+              <option value="loan_application">Loan application</option>
+              <option value="account_opening">Account opening</option>
+              <option value="kyc">KYC</option>
+              <option value="banking_service">Banking service request</option>
+            </select>
+          </label>
+          <label>Customer request
+            <input id="checklist-request" placeholder="Briefly describe the request">
+          </label>
+        </div>
+        <button class="primary" id="checklist-btn">Generate checklist</button>
+        <div id="checklist-result"></div>
+      </section>
+
+      <section id="drafts" class="view hidden">
+        <h1>Draft communication</h1>
+        <label>Draft type
+          <select id="draft-type">
+            <option value="upi_complaint">Failed UPI complaint</option>
+            <option value="bank_grievance_email">Bank grievance email</option>
+            <option value="escalation_email">Escalation email</option>
+            <option value="loan_enquiry_email">Loan enquiry email</option>
+            <option value="account_service_request">Account service request</option>
+          </select>
+        </label>
+        <div class="form-grid">
+          <label>Customer name<input id="draft-name"></label>
+          <label>Transaction date<input id="draft-date" type="date"></label>
+          <label>Transaction reference<input id="draft-reference"></label>
+          <label>Amount<input id="draft-amount" type="number" min="0" step="0.01"></label>
+          <label>Receiver details<input id="draft-receiver"></label>
+          <label>Bank name<input id="draft-bank"></label>
+          <label>Account/reference<input id="draft-account"></label>
+        </div>
+        <label>Issue description<textarea id="draft-issue"></textarea></label>
+        <label>Requested resolution<textarea id="draft-resolution"></textarea></label>
+        <button class="primary" id="draft-btn">Generate draft</button>
+        <div id="draft-result" class="hidden">
+          <label>Edit draft<textarea id="draft-editor"></textarea></label>
+          <label class="confirm"><input id="draft-confirm" type="checkbox"> I reviewed and confirm this draft content.</label>
+          <div class="action-row">
+            <button id="copy-draft">Copy draft</button>
+            <button id="preview-draft">Preview</button>
+          </div>
+          <pre id="draft-preview"></pre>
+          <p id="draft-status" class="status"></p>
+        </div>
+      </section>
+
+      <section id="eligibility" class="view hidden">
+        <h1>Loan eligibility guidance</h1>
+        <div class="form-grid">
+          <label>Monthly income<input id="loan-income" type="number" min="0"></label>
+          <label>Employment type<input id="loan-employment" placeholder="For example: salaried or self-employed"></label>
+          <label>Existing obligations<input id="loan-obligations" type="number" min="0"></label>
+          <label>Requested loan amount<input id="loan-requested" type="number" min="0"></label>
+          <label>Tenure (months)<input id="loan-tenure" type="number" min="1" max="600"></label>
+        </div>
+        <p class="notice">Add RAG policy criteria through the API to assess actual documented thresholds.</p>
+        <button class="primary" id="eligibility-btn">Assess guidance</button>
+        <div id="eligibility-result"></div>
+      </section>
+
+      <section id="simulate" class="view hidden">
+        <h1>What-if loan simulator</h1>
+        <div class="simulation-grid">
+          <div class="card">
+            <h2>Baseline conditions</h2>
+            <label>Monthly income<input id="base-sim-income" type="number" min="0"></label>
+            <label>Existing obligations<input id="base-sim-obligations" type="number" min="0"></label>
+            <label>Requested loan amount<input id="base-sim-loan" type="number" min="0"></label>
+            <label>Loan tenure (months)<input id="base-sim-tenure" type="number" min="1" max="600"></label>
+          </div>
+          <div class="card">
+            <h2>Hypothetical conditions</h2>
+            <label>Monthly income<input id="sim-income" type="number" min="0"></label>
+            <label>Existing obligations<input id="sim-obligations" type="number" min="0"></label>
+            <label>Requested loan amount<input id="sim-loan" type="number" min="0"></label>
+            <label>Loan tenure (months)<input id="sim-tenure" type="number" min="1" max="600"></label>
+          </div>
+        </div>
+        <label>Annual interest rate (%) — only use an authoritative source<input id="sim-rate" type="number" min="0" max="100" step="0.01"></label>
+        <div class="form-grid">
+          <label>Interest-rate source title<input id="sim-rate-source" placeholder="RAG citation document title"></label>
+          <label>Source location or page<input id="sim-rate-location" placeholder="Page, section, or source URI"></label>
+        </div>
+        <button class="primary" id="simulate-btn">Run simulation</button>
+        <div id="simulation-result"></div>
+      </section>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
