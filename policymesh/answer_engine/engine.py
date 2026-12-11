@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 from typing import Any
 
 from .citations import detect_unsupported_numeric_claims, validate_citations
+from .claim_validation import validate_answer_claims
 from .config import AnswerEngineConfig
 from .evidence import assess_evidence
+from .evidence_verifier import verify_evidence
 from .guardrails import apply_banking_guardrails
-from .llm_client import GeminiLLMClient, LLMClient, LLMError
+from .llm_client import LLMClient, LLMError, create_llm_client
 from .prompts import SYSTEM_PROMPT, build_user_prompt
 from .retrieval_client import HttpRetrievalClient, RetrievalClient, RetrievalError
 from .schemas import (
@@ -59,7 +62,7 @@ class AnswerEngine:
         retrieval_client: RetrievalClient | None = None,
     ) -> None:
         self._config = config or AnswerEngineConfig.from_env()
-        self._llm = llm_client or GeminiLLMClient(self._config)
+        self._llm = llm_client or create_llm_client(self._config)
         self._retrieval = retrieval_client or HttpRetrievalClient(self._config)
 
     def ask_with_retrieval(
@@ -175,7 +178,31 @@ class AnswerEngine:
                 answer_mode=request.answer_mode,
             )
 
-        # 4. Pre-LLM refusal if all retrieved chunks fall below minimum relevance.
+        # 4. Conservative evidence verification after RBAC and temporal filtering.
+        verification = verify_evidence(request.question, temporal.applicable_chunks)
+        if not verification.supported:
+            guardrail = apply_banking_guardrails(
+                request.question,
+                "I cannot verify an answer because the retrieved passages do not sufficiently support the question.",
+            )
+            return AnswerResponse(
+                answer=guardrail.answer,
+                state=ResponseState.UNSUPPORTED,
+                evidence_status=EvidenceStatus.INSUFFICIENT,
+                confidence_label=ConfidenceLabel.INSUFFICIENT,
+                citations=[],
+                missing_information=["Directly supporting authorized policy evidence."],
+                conflicting_evidence=[],
+                uncertainty="Evidence was irrelevant, contradictory, or insufficient.",
+                follow_up_questions=["Could you provide more details about the specific banking service or policy?"],
+                suggested_actions=guardrail.suggested_actions,
+                guardrail_flags=guardrail_flags + guardrail.flags + ["EVIDENCE_RELEVANCE_REJECTED"],
+                policy_version_notes=temporal.version_notes,
+                answer_mode=request.answer_mode,
+            )
+        temporal = replace(temporal, applicable_chunks=[item.chunk for item in verification.supported])
+
+        # 5. Pre-LLM refusal if all retrieved chunks fall below minimum relevance.
         max_score = max(c.retrieval_score for c in temporal.applicable_chunks)
         if max_score < self._config.min_retrieval_score:
             guardrail = apply_banking_guardrails(
@@ -201,7 +228,7 @@ class AnswerEngine:
                 answer_mode=request.answer_mode,
             )
 
-        # 5. Call LLM with untrusted-evidence delimiters.
+        # 6. Call LLM with untrusted-evidence delimiters.
         user_prompt = build_user_prompt(
             question=request.question,
             chunks=temporal.applicable_chunks,
@@ -219,7 +246,7 @@ class AnswerEngine:
                     "The answer generation service is temporarily unavailable. "
                     "Please try again or consult a bank representative."
                 ),
-                state=ResponseState.UNSUPPORTED,
+                state=ResponseState.PROVIDER_ERROR,
                 evidence_status=EvidenceStatus.INSUFFICIENT,
                 confidence_label=ConfidenceLabel.INSUFFICIENT,
                 citations=[],
@@ -267,6 +294,24 @@ class AnswerEngine:
             missing_info.append(
                 f"Unverified numeric/policy claim(s) not found in cited evidence: {', '.join(unsupported_claims)}"
             )
+
+        claim_validation = validate_answer_claims(
+            raw_answer,
+            citation_result.valid_citations,
+            chunks_by_id,
+            question=request.question,
+        )
+        original_answer_guardrail = apply_banking_guardrails(request.question, raw_answer)
+        if claim_validation.unsupported_claims:
+            guardrail_flags.append("UNSUPPORTED_CLAIMS_REJECTED")
+            missing_info.append(
+                "Unsupported generated claim(s): " + "; ".join(claim_validation.unsupported_claims)
+            )
+            # Do not splice independently validated fragments back into a
+            # compound model sentence: clause boundaries are not reliable
+            # enough to guarantee coherence or complete grounding.
+            raw_answer = "I cannot verify the generated policy claims from the retrieved evidence."
+            guardrail_flags.extend(original_answer_guardrail.flags)
 
         # 7. Assess evidence sufficiency.
         evidence = assess_evidence(

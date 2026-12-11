@@ -18,8 +18,8 @@ from policymesh.answer_engine.retrieval_client import (
     RetrievalTimeoutError,
     map_retrieval_response,
 )
-from policymesh.answer_engine.router import create_app
-from policymesh.answer_engine.schemas import AskRequest
+from policymesh.answer_engine.router import authenticated_user, create_app
+from policymesh.answer_engine.schemas import AnswerRequest, AskRequest
 
 
 class MockLLMClient:
@@ -87,6 +87,7 @@ def test_bm25_retrieval_to_answer_end_to_end() -> None:
         retrieval_client=MockRetrievalClient(retrieval_result),
     )
     app = create_app(engine)
+    app.dependency_overrides[authenticated_user] = lambda: {"user_id": "test-user", "role": "customer"}
     client = TestClient(app)
 
     resp = client.post(
@@ -187,6 +188,7 @@ def test_client_supplied_role_and_filters_ignored_on_ask() -> None:
         retrieval_client=CapturingRetrievalClient(),
     )
     app = create_app(engine)
+    app.dependency_overrides[authenticated_user] = lambda: {"user_id": "test-user", "role": "customer"}
     client = TestClient(app)
 
     client.post(
@@ -307,4 +309,47 @@ def test_low_bm25_score_rejected_before_llm() -> None:
     ans = engine.generate_answer(AnswerRequest(question="What is the crypto policy?", retrieved_chunks=res.chunks))
     assert ans.state.value == "UNSUPPORTED"
     assert "Should not be called" not in ans.answer
+
+
+def test_low_scale_relevant_bm25_chunk_reaches_llm() -> None:
+    """BM25's raw corpus-dependent scale must not reject lexical evidence."""
+    payload = {
+        "query": "What documents are required to apply for a home loan?",
+        "results": [
+            {
+                "chunk_id": "home_loan_low_scale",
+                "document_id": "doc_home_loan",
+                "document_title": "Home Loan Policy",
+                "text": "Home loan applicants must submit identity proof and income proof.",
+                "bm25_score": 0.20,
+                "is_authorized": True,
+            }
+        ],
+    }
+    retrieval_result = map_retrieval_response(payload)
+    assert retrieval_result.chunks[0].retrieval_score == 0.4
+    llm = MockLLMClient(
+        {
+            "answer": "Home loan applicants must submit identity proof and income proof.",
+            "citations": [
+                {
+                    "chunk_id": "home_loan_low_scale",
+                    "quoted_passage": "Home loan applicants must submit identity proof and income proof.",
+                }
+            ],
+            "missing_information": [],
+            "conflicting_evidence": [],
+            "uncertainty": None,
+            "follow_up_questions": [],
+        }
+    )
+    engine = AnswerEngine(config=AnswerEngineConfig(), llm_client=llm)
+    answer = engine.generate_answer(
+        AnswerRequest(
+            question=payload["query"],
+            retrieved_chunks=retrieval_result.chunks,
+        )
+    )
+    assert llm.last_user_prompt is not None
+    assert answer.state.value in {"UNCERTAIN", "VERIFIED"}
 

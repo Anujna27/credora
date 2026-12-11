@@ -39,8 +39,9 @@
 
   // The server must verify this token and enforce authorization on every protected endpoint.
   window.credoraApiFetch = async (path, options) => {
-    const url = new URL(path, location.href);
-    if (url.origin !== location.origin || !url.pathname.startsWith('/api/') ||
+    const base = window.credoraApiBaseUrl || location.origin;
+    const url = new URL(path, base);
+    if (!url.pathname.startsWith('/api/') ||
         !['http:', 'https:'].includes(url.protocol) || !auth?.currentUser) {
       throw new Error('A signed-in session is required.');
     }
@@ -106,14 +107,18 @@
 
   async function initialize() {
     if (config === null) {
-      status.textContent = 'Firebase is awaiting setup. You can browse the sample workspace.';
+      status.textContent = 'Firebase configuration is required before signing in. Configure firebase-config.js with the Firebase Web app settings.';
       const demo = get('openDemo');
-      demo.hidden = false;
-      demo.onclick = () => openWorkspace(null);
+      demo.hidden = true;
+      submit.disabled = true;
+      reset.disabled = true;
       return;
     }
     if (!config?.apiKey || !config.authDomain || !config.projectId || !config.appId) {
-      status.textContent = 'The Firebase web configuration is incomplete.';
+      status.textContent = 'The Firebase web configuration is incomplete. Required fields: apiKey, authDomain, projectId, and appId.';
+      get('openDemo').hidden = true;
+      submit.disabled = true;
+      reset.disabled = true;
       return;
     }
     if (location.protocol === 'file:') {

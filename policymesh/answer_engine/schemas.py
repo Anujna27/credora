@@ -24,6 +24,7 @@ class ResponseState(str, Enum):
     UNCERTAIN = "UNCERTAIN"
     CONFLICT = "CONFLICT"
     UNSUPPORTED = "UNSUPPORTED"
+    PROVIDER_ERROR = "PROVIDER_ERROR"
 
 
 class EvidenceStatus(str, Enum):

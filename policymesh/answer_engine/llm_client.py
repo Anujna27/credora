@@ -1,4 +1,4 @@
-"""Gemini API client with timeouts, error handling, and safe JSON parsing."""
+"""Explicit Ollama/Gemini clients with safe structured-JSON parsing."""
 
 from __future__ import annotations
 
@@ -110,3 +110,59 @@ class GeminiLLMClient:
 
         text = parts[0].get("text", "")
         return _extract_json_object(text)
+
+
+class OllamaLLMClient:
+    """Local Ollama /api/chat client with strict structured-JSON handling."""
+
+    def __init__(self, config: AnswerEngineConfig) -> None:
+        self._config = config
+
+    def generate_json(self, system_prompt: str, user_prompt: str) -> dict[str, Any]:
+        payload = {
+            "model": self._config.ollama_model,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            "stream": False,
+            "format": "json",
+            "options": {
+                "temperature": self._config.temperature,
+                "num_predict": self._config.max_output_tokens,
+            },
+        }
+        url = f"{self._config.ollama_base_url.rstrip('/')}/api/chat"
+        try:
+            with httpx.Client(timeout=self._config.timeout_seconds) as client:
+                response = client.post(url, json=payload)
+        except httpx.TimeoutException as exc:
+            logger.warning("Ollama request timed out after %.1fs", self._config.timeout_seconds)
+            raise LLMTimeoutError("Ollama request timed out.") from exc
+        except httpx.HTTPError as exc:
+            logger.warning("Ollama transport error: %s", type(exc).__name__)
+            raise LLMError(f"Ollama transport error: {type(exc).__name__}") from exc
+
+        if response.status_code == 404:
+            raise LLMError(f"Ollama model is unavailable: {self._config.ollama_model}.")
+        if response.status_code >= 400:
+            logger.warning("Ollama returned status %d", response.status_code)
+            raise LLMError(f"Ollama API error (HTTP {response.status_code}).")
+        try:
+            data = response.json()
+        except ValueError as exc:
+            raise LLMError("Ollama returned a non-JSON HTTP body.") from exc
+        message = data.get("message") if isinstance(data, dict) else None
+        content = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(content, str) or not content.strip():
+            raise LLMError("Ollama returned an empty response.")
+        return _extract_json_object(content)
+
+
+def create_llm_client(config: AnswerEngineConfig) -> LLMClient:
+    """Select exactly the configured provider; never silently fall back."""
+    if config.llm_provider == "ollama":
+        return OllamaLLMClient(config)
+    if config.llm_provider == "gemini":
+        return GeminiLLMClient(config)
+    raise LLMError(f"Unsupported LLM_PROVIDER: {config.llm_provider}")

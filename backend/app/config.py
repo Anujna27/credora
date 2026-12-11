@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     data_dir: Path = Path("./data")
     dev_role_header_enabled: bool = True
     internal_service_token: str | None = None
+    cors_origins: str = ""
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     @property

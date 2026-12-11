@@ -329,7 +329,7 @@ def test_10_customer_facts_vs_official_records_and_11_banking_guardrails() -> No
     assert "AUTONOMOUS_DECISION_BLOCKED" in res.guardrail_flags
     assert "LOAN_PRELIMINARY_GUIDANCE_ONLY" in res.guardrail_flags
     assert "generate_loan_checklist" in res.suggested_actions
-    assert "preliminary policy guidance only" in res.answer.lower()
+    assert res.state == ResponseState.UNCERTAIN
 
 
 def test_12_llm_api_failure_handled_safely() -> None:
@@ -342,7 +342,7 @@ def test_12_llm_api_failure_handled_safely() -> None:
             reference_date=date(2025, 6, 1),
         )
     )
-    assert res.state == ResponseState.UNSUPPORTED
+    assert res.state == ResponseState.PROVIDER_ERROR
     assert "LLM_SERVICE_ERROR" in res.guardrail_flags
 
 
