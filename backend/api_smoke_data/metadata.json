@@ -1,0 +1,94 @@
+{
+  "documents": {
+    "doc_02ed70bf0b514f2fafecbdbf86fe2752": {
+      "document_title": "Synthetic TXT Policy",
+      "category": "loan",
+      "issuing_authority": null,
+      "effective_from": null,
+      "valid_to": null,
+      "document_version": "2025",
+      "access_level": "customer",
+      "allowed_roles": [
+        "customer"
+      ],
+      "bank": null,
+      "product": null,
+      "region": null,
+      "jurisdiction": null,
+      "document_id": "doc_02ed70bf0b514f2fafecbdbf86fe2752",
+      "filename": "policy.txt",
+      "file_hash": "0669086505635b72c786d79001f3c23c6554cc6affab1c606a005b18953f1a0c",
+      "status": "indexed",
+      "chunk_count": 1
+    },
+    "doc_9ac1aae7f18d48e1864412bc55e18145": {
+      "document_title": "Synthetic DOCX Policy",
+      "category": null,
+      "issuing_authority": null,
+      "effective_from": null,
+      "valid_to": null,
+      "document_version": null,
+      "access_level": "public",
+      "allowed_roles": [],
+      "bank": null,
+      "product": null,
+      "region": null,
+      "jurisdiction": null,
+      "document_id": "doc_9ac1aae7f18d48e1864412bc55e18145",
+      "filename": "kyc.docx",
+      "file_hash": "fee297d07b2967df2ffd48015cf32db9aca34eee4b84814bdc820e70242952ef",
+      "status": "indexed",
+      "chunk_count": 1
+    }
+  },
+  "chunks": {
+    "doc_02ed70bf0b514f2fafecbdbf86fe2752:0": {
+      "document_title": "Synthetic TXT Policy",
+      "category": "loan",
+      "issuing_authority": null,
+      "effective_from": null,
+      "valid_to": null,
+      "document_version": "2025",
+      "access_level": "customer",
+      "allowed_roles": [
+        "customer"
+      ],
+      "bank": null,
+      "product": null,
+      "region": null,
+      "jurisdiction": null,
+      "chunk_id": "doc_02ed70bf0b514f2fafecbdbf86fe2752:0",
+      "document_id": "doc_02ed70bf0b514f2fafecbdbf86fe2752",
+      "text": "2 Eligibility\n\nIncome proof is required for the synthetic home loan.",
+      "page_start": null,
+      "page_end": null,
+      "section": "2",
+      "heading": null,
+      "chunk_index": 0,
+      "source_location": "paragraph 1; paragraph 2"
+    },
+    "doc_9ac1aae7f18d48e1864412bc55e18145:0": {
+      "document_title": "Synthetic DOCX Policy",
+      "category": null,
+      "issuing_authority": null,
+      "effective_from": null,
+      "valid_to": null,
+      "document_version": null,
+      "access_level": "public",
+      "allowed_roles": [],
+      "bank": null,
+      "product": null,
+      "region": null,
+      "jurisdiction": null,
+      "chunk_id": "doc_9ac1aae7f18d48e1864412bc55e18145:0",
+      "document_id": "doc_9ac1aae7f18d48e1864412bc55e18145",
+      "text": "Synthetic KYC Requirements\n\n3.1 Customers must provide identity proof.",
+      "page_start": null,
+      "page_end": null,
+      "section": "3.1",
+      "heading": "Synthetic KYC Requirements",
+      "chunk_index": 0,
+      "source_location": "paragraph 1; paragraph 2"
+    }
+  }
+}
