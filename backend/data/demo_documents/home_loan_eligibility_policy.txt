@@ -1,0 +1,31 @@
+SYNTHETIC DEMONSTRATION DOCUMENT — NOT AN OFFICIAL BANK POLICY OR REGULATORY CIRCULAR.
+
+Document title: Home Loan Eligibility Policy
+Document ID: SYN-HOME-LOAN-001
+Version: 2025.1
+Effective date: 2025-01-01
+Issuing authority: Synthetic PolicyMesh Demonstration Bank
+Product/category: Home loan / lending policy
+
+1. Purpose
+
+This synthetic document describes example eligibility checks for a home loan. It is demonstration content only and must not be used as a lending decision.
+
+2. Applicant eligibility
+
+2.1 Age and residency
+Applicants must be at least 18 years old on the application date and must provide a valid residential address. A co-applicant may be included where the applicant can establish the relationship and identity of the co-applicant.
+
+2.2 Income and repayment capacity
+The applicant must provide recent income proof, such as salary slips or business income records, and recent bank statements. The synthetic assessment considers stable income, existing repayment obligations and the proposed loan tenure. If income proof is incomplete, the application remains pending and must not be approved until the missing evidence is supplied.
+
+2.3 Property and contribution
+The proposed property must have documents that can be reviewed by the synthetic credit and legal checks. The applicant must disclose the requested loan amount, estimated property value and own contribution. Approval is subject to verification and is not guaranteed by submitting documents.
+
+3. Exceptions and missing documents
+
+Where an applicant cannot provide a listed document, the case may be referred for manual review. Manual review does not waive identity, affordability or property verification. The reason for the exception must be recorded in the case file.
+
+4. Demonstration source note
+
+This is synthetic demonstration data for PolicyMesh testing. It is not an official bank circular, a credit policy, or regulatory advice.

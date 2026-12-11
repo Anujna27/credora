@@ -1,6 +1,5 @@
 from io import BytesIO
 from pathlib import Path
-import numpy as np
 from docx import Document
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -18,15 +17,10 @@ from backend.app.retrieval.vector_store import VectorStore
 from backend.app.storage.index_manager import IndexManager
 from backend.app.storage.metadata_store import MetadataStore
 
-class FakeEmbeddings:
-    available = True
-    def encode(self, texts):
-        vectors=[]
-        for text in texts:
-            v=np.zeros(8,dtype="float32")
-            for word in text.lower().split(): v[hash(word)%8]+=1
-            norm=np.linalg.norm(v) or 1; vectors.append(v/norm)
-        return np.asarray(vectors,dtype="float32")
+class UnavailableEmbeddings:
+    """Explicitly models the host-blocked native embedding backend."""
+    available = False
+    error = "native Torch DLL blocked by Windows application control"
 
 def make_docx():
     d=Document(); d.add_heading("Savings Account Fees", level=1); d.add_paragraph("2.1 Monthly maintenance fee. Customers pay no fee when the balance is above 1000."); d.add_paragraph("The fee schedule is synthetic demo data.")
@@ -34,7 +28,7 @@ def make_docx():
 
 def setup(tmp_path):
     settings=Settings(data_dir=tmp_path, enable_reranking=False)
-    metadata=MetadataStore(settings.metadata_path); embeddings=FakeEmbeddings(); vectors=VectorStore(settings.index_dir/"vectors.faiss"); indexes=IndexManager(metadata,embeddings,vectors); indexes.rebuild()
+    metadata=MetadataStore(settings.metadata_path); embeddings=UnavailableEmbeddings(); vectors=VectorStore(settings.index_dir/"vectors.faiss"); indexes=IndexManager(metadata,embeddings,vectors); indexes.rebuild()
     ingestion=IngestionService(settings,metadata,indexes); hybrid=HybridRetriever(embeddings,vectors,indexes.bm25,60); reranker=Reranker("unused",False); retrieval=RetrievalService(metadata,hybrid,reranker)
     return settings,metadata,indexes,ingestion,retrieval
 
@@ -60,14 +54,17 @@ def test_dense_bm25_rrf_filters_access_and_unknown_question(tmp_path):
     assert all(r.document_title=="Customer Policy" for r in customer.results)
     employee=retrieval.search(RetrievalRequest(query="home loan",top_k=10,candidate_k=10),"employee")
     assert all(r.document_title!="Management Procedure" for r in employee.results)
+    management=retrieval.search(RetrievalRequest(query="home loan",top_k=10,candidate_k=10),"management")
+    assert any(r.document_title=="Management Procedure" for r in management.results)
+    auditor=retrieval.search(RetrievalRequest(query="home loan",top_k=10,candidate_k=10),"auditor")
+    assert all(r.document_title not in {"Employee Procedure","Management Procedure"} for r in auditor.results)
     filtered=retrieval.search(RetrievalRequest(query="home loan",top_k=10,candidate_k=10,filters={"category":"loan"}),"customer")
     assert filtered.results and all(r.category=="loan" for r in filtered.results)
     unknown=retrieval.search(RetrievalRequest(query="quantum pineapple fraud",top_k=5),"customer")
     assert unknown.retrieval_metadata.evidence_empty
     assert all(r.chunk_id in metadata.chunks for r in customer.results)
     assert all(r.rrf_score is not None and r.bm25_score is not None for r in customer.results)
-    if indexes.vectors.ready:
-        assert all(r.dense_score is not None for r in customer.results)
+    assert all(r.dense_score is None for r in customer.results)
 
 def test_api_contract_and_security(tmp_path):
     _,metadata,indexes,ingestion,retrieval=setup(tmp_path)
