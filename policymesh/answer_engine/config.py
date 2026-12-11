@@ -22,11 +22,26 @@ class AnswerEngineConfig:
     retrieval_base_url: str = "http://localhost:8001"
     retrieval_timeout_seconds: float = 10.0
     internal_service_token: str | None = None
+    llm_provider: str = "ollama"
+    ollama_base_url: str = "http://localhost:11434"
+    # Provisional local development default; keep this explicit and configurable.
+    ollama_model: str = "qwen2.5:3b"
+    cors_origins: str = ""
+    auth_mode: str = "firebase_or_jwt"
+    firebase_credentials_path: str = ""
+    firebase_project_id: str = ""
 
     @classmethod
     def from_env(cls) -> "AnswerEngineConfig":
         """Load configuration from environment variables."""
         return cls(
+            llm_provider=os.getenv("LLM_PROVIDER", "ollama").strip().lower(),
+            ollama_base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
+            ollama_model=os.getenv("OLLAMA_MODEL", "qwen2.5:3b"),
+            cors_origins=os.getenv("CORS_ORIGINS", ""),
+            auth_mode=os.getenv("AUTH_MODE", "firebase_or_jwt").strip().lower(),
+            firebase_credentials_path=os.getenv("FIREBASE_CREDENTIALS_PATH", "").strip(),
+            firebase_project_id=os.getenv("FIREBASE_PROJECT_ID", "").strip(),
             gemini_api_key=os.getenv("GEMINI_API_KEY") or None,
             gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
             gemini_base_url=os.getenv(

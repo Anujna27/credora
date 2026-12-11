@@ -1,10 +1,7 @@
-// Firebase Web app configuration is public; keep service account keys on the server.
-window.credoraFirebaseConfig = {
-  apiKey: "AIzaSyAgikNllPvxWvGHuy9oiqbgKZ-gGkC9J1o",
-  authDomain: "credora-4cdde.firebaseapp.com",
-  projectId: "credora-4cdde",
-  storageBucket: "credora-4cdde.firebasestorage.app",
-  messagingSenderId: "424108922037",
-  appId: "1:424108922037:web:63729d02a747181f751afc",
-  measurementId: "G-P5W22M9LDR"
-};
+// Replace null with the public Web app configuration from Firebase Project settings.
+// Required: apiKey, authDomain, projectId, and appId.
+// Optional: messagingSenderId and measurementId.
+// Keep Firebase Admin service-account credentials on the server only.
+window.credoraFirebaseConfig = null;
+// Public development endpoint only; never place service credentials here.
+window.credoraApiBaseUrl = 'http://127.0.0.1:8002';

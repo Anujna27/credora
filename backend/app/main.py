@@ -1,5 +1,6 @@
 import logging
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from .config import get_settings
 from .storage.metadata_store import MetadataStore
 from .retrieval.embeddings import EmbeddingService
@@ -13,6 +14,10 @@ from .api.routes import health,documents,retrieval
 logging.basicConfig(level=logging.INFO)
 def create_app() -> FastAPI:
     settings=get_settings(); app=FastAPI(title="PolicyMesh Document Intelligence",version="1.0.0")
+    origins=[x.strip() for x in settings.cors_origins.split(",") if x.strip()]
+    if origins:
+        app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=False,
+                           allow_methods=["GET", "POST", "OPTIONS"], allow_headers=["*"])
     if settings.app_env.lower() == "production" and not (settings.internal_service_token or "").strip():
         raise RuntimeError("INTERNAL_SERVICE_TOKEN must be configured in production")
     metadata=MetadataStore(settings.metadata_path); embeddings=EmbeddingService(settings.embedding_model_name); vectors=VectorStore(settings.index_dir/"vectors.faiss"); indexes=IndexManager(metadata,embeddings,vectors); indexes.rebuild(); reranker=Reranker(settings.reranker_model_name,settings.enable_reranking)

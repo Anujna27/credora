@@ -8,6 +8,7 @@ from datetime import date
 from typing import Any, Protocol
 
 import httpx
+import re
 
 from .config import AnswerEngineConfig
 from .schemas import RetrievedChunk
@@ -56,7 +57,29 @@ def _parse_optional_date(value: Any) -> date | None:
         return None
 
 
-def _extract_score(raw_chunk: dict[str, Any]) -> float:
+_RELEVANCE_STOPWORDS = {
+    "a", "an", "and", "are", "be", "for", "how", "is", "of", "on", "or",
+    "the", "to", "what", "when", "where", "which", "who", "why", "with",
+}
+
+
+def _lexical_coverage(raw_chunk: dict[str, Any], query: str) -> float:
+    """Return query-term coverage for BM25's corpus-dependent score scale."""
+    if not query:
+        return 0.0
+    query_terms = {
+        token for token in re.findall(r"[a-z0-9]+", query.lower())
+        if token not in _RELEVANCE_STOPWORDS and len(token) > 1
+    }
+    evidence = " ".join(
+        str(raw_chunk.get(key) or "")
+        for key in ("document_title", "text", "content", "section")
+    )
+    evidence_terms = set(re.findall(r"[a-z0-9]+", evidence.lower()))
+    return len(query_terms & evidence_terms) / len(query_terms) if query_terms else 0.0
+
+
+def _extract_score(raw_chunk: dict[str, Any], query: str = "") -> float:
     """Extract and normalize retrieval score to [0.0, 1.0] across retriever types."""
     for key in ("retrieval_score", "rerank_score", "score", "dense_score"):
         val = raw_chunk.get(key)
@@ -67,8 +90,13 @@ def _extract_score(raw_chunk: dict[str, Any]) -> float:
     if isinstance(bm25_val, (int, float)):
         score = max(0.0, float(bm25_val))
         if score <= 1.0:
-            return score
-        return score / (score + 1.0)
+            normalized = score
+        else:
+            normalized = score / (score + 1.0)
+        # BM25's absolute value changes with corpus size and term frequency. Use
+        # query-term coverage as a separate bounded relevance signal, not as a
+        # confidence score, and retain the raw bm25_score in the source payload.
+        return max(normalized, _lexical_coverage(raw_chunk, query)) if score > 0 else 0.0
 
     rrf_val = raw_chunk.get("rrf_score")
     if isinstance(rrf_val, (int, float)):
@@ -137,7 +165,7 @@ def map_retrieval_response(payload: Any, trust_server_rbac: bool = False) -> Ret
                 text=text,
                 page=page,
                 section=section,
-                retrieval_score=_extract_score(item),
+                retrieval_score=_extract_score(item, query=str(payload.get("query") or "")),
                 document_version=document_version,
                 effective_from=_parse_optional_date(item.get("effective_from")),
                 valid_to=_parse_optional_date(item.get("valid_to")),

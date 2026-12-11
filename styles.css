@@ -94,6 +94,61 @@ small, .fine { color: var(--muted); }
   .sources.open { display: block; }
   body:has(.sources.open) { overflow: hidden; }
 }
+
+/* PolicyMesh premium refinement: navy editorial banking workspace, preserving existing structure. */
+:root {
+  --navy-950: #071525;
+  --navy-900: #0b1f35;
+  --navy-800: #12314c;
+  --teal-500: #2fb7aa;
+  --teal-100: #dff4f0;
+  --ink-900: #132536;
+  --ink-600: #5e6d7a;
+  --paper-premium: #f4f7f8;
+  --surface-premium: #ffffff;
+  --line-premium: #d9e2e7;
+  --shadow-premium: 0 18px 50px rgba(7, 21, 37, .08);
+  --focus-ring: 0 0 0 3px rgba(47, 183, 170, .28);
+}
+
+html, body { overflow-x: clip; }
+body { background: var(--paper-premium); color: var(--ink-900); letter-spacing: .005em; }
+.app { background: var(--paper-premium); }
+.side { background: var(--navy-950); color: #eef7f8; border-right: 1px solid rgba(255,255,255,.09); }
+.side .brand, .topbar .mobile-brand { color: #ffffff; }
+.side .brand b { background: var(--teal-500); color: var(--navy-950); box-shadow: 0 8px 20px rgba(47,183,170,.22); }
+.side nav span, .side nav button { color: #afc2cf; border-radius: 10px; }
+.side nav .active, .side nav button:hover { color: #ffffff; background: rgba(255,255,255,.09); }
+.topbar { background: rgba(244,247,248,.88); border-bottom-color: var(--line-premium); backdrop-filter: blur(14px); }
+.desktop-label { color: var(--navy-900); font-weight: 650; }
+.demo-label, .badge { background: var(--teal-100); color: var(--navy-800); border: 1px solid rgba(47,183,170,.24); }
+.chat { background: transparent; }
+.chat .inner { max-width: 1120px; }
+.answer, .user, .sources, .feedback, .follow-up, .eval-panel { background: var(--surface-premium); border-color: var(--line-premium); box-shadow: var(--shadow-premium); }
+.answer { border-radius: 18px; }
+.answer .ah strong, .sources h2, .dialog-head h2 { color: var(--navy-950); letter-spacing: -.02em; }
+.answer .body { color: var(--ink-900); font-size: 1.03rem; line-height: 1.78; }
+.composer { background: var(--surface-premium); border: 1px solid var(--line-premium); box-shadow: var(--shadow-premium); border-radius: 14px; }
+.composer:focus-within { border-color: var(--teal-500); box-shadow: var(--shadow-premium), var(--focus-ring); }
+input, textarea { border-color: var(--line-premium); color: var(--ink-900); background: var(--surface-premium); }
+input:focus-visible, textarea:focus-visible, button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+button.primary { background: var(--navy-900); color: #ffffff; border-color: var(--navy-900); box-shadow: 0 8px 18px rgba(11,31,53,.16); }
+button.primary:hover { background: var(--navy-800); transform: translateY(-1px); }
+button.outline { border-color: var(--line-premium); color: var(--navy-900); background: transparent; }
+button.outline:hover { border-color: var(--teal-500); background: var(--teal-100); color: var(--navy-950); }
+.side button.outline { color: #eef7f8; border-color: rgba(255,255,255,.22); }
+.side button.outline:hover { color: var(--navy-950); }
+.src { border-color: var(--line-premium); background: #fbfcfc; }
+.src:hover, .src.selected { border-color: var(--teal-500); background: var(--teal-100); }
+.passage { border-left-color: var(--teal-500); background: #f7fbfb; }
+.auth-screen { background: radial-gradient(circle at 82% 12%, rgba(47,183,170,.16), transparent 34%), var(--navy-950); }
+.auth-card { background: rgba(255,255,255,.98); border: 1px solid rgba(255,255,255,.3); box-shadow: 0 28px 80px rgba(0,0,0,.24); border-radius: 20px; }
+.auth-card .brand b { background: var(--teal-500); color: var(--navy-950); }
+.auth-card h1 { color: var(--navy-950); letter-spacing: -.035em; }
+dialog { border: 1px solid var(--line-premium); box-shadow: 0 30px 90px rgba(7,21,37,.25); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
 @media (max-width: 480px) {
   .auth-card { padding: 24px; }
   .topbar { align-items: flex-start; }
@@ -106,3 +161,11 @@ small, .fine { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
+
+/* Final surface overrides keep the premium treatment ahead of legacy auth defaults. */
+.auth-screen { background: radial-gradient(circle at 82% 12%, rgba(47,183,170,.16), transparent 34%), var(--navy-950); }
+.auth-card { border-color: rgba(255,255,255,.3); border-radius: 20px; background: rgba(255,255,255,.98); box-shadow: 0 28px 80px rgba(0,0,0,.24); }
+.auth-card h1 { color: var(--navy-950); letter-spacing: -.035em; }
+.auth-card input { border-color: var(--line-premium); background: var(--surface-premium); }
+.auth-card #resetPassword { color: var(--navy-800); }
+.session-status { background: var(--surface-premium); border-color: var(--line-premium); box-shadow: var(--shadow-premium); }
