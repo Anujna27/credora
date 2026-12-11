@@ -3,41 +3,31 @@
   const form = get('loginForm');
   const email = get('loginEmail');
   const password = get('loginPassword');
-  const submit = get('loginSubmit');
-  const reset = get('resetPassword');
+  const signInButton = get('loginSubmit');
+  const createButton = get('createAccount');
+  const googleButton = get('googleSignIn');
   const signOutButton = get('signOut');
   const status = get('loginStatus');
   const config = window.credoraFirebaseConfig;
   let auth;
   let firebase;
-  let workspaceOpen = false;
+  let googleProvider;
+  let authReady = false;
 
-  function clearConversation() {
-    try {
-      sessionStorage.removeItem('credora_conversation_id');
-    } catch {
-      // Storage may be disabled by the browser.
+  function setBusy(busy) {
+    for (const button of [signInButton, createButton, googleButton]) {
+      button.disabled = busy || !authReady;
     }
   }
 
-  function setBusy(busy) {
-    submit.disabled = busy;
-    reset.disabled = busy;
-  }
-
-  function openWorkspace(user) {
-    workspaceOpen = true;
+  function showWorkspace(user) {
     get('authScreen').hidden = true;
     get('workspace').hidden = false;
-    get('workspaceMode').textContent = user ? 'Customer account' : 'Demo workspace';
-    get('accountLabel').textContent = user?.email || 'Demo customer';
-    signOutButton.textContent = user ? 'Sign out' : 'Exit demo';
+    get('accountLabel').textContent = user?.email || 'Signed in';
     password.value = '';
-    get('title').tabIndex = -1;
-    get('title').focus();
+    get('workspaceTitle').focus({ preventScroll: true });
   }
 
-  // The server must verify this token and enforce authorization on every protected endpoint.
   window.credoraApiFetch = async (path, options) => {
     const base = window.credoraApiBaseUrl || location.origin;
     const url = new URL(path, base);
@@ -52,48 +42,51 @@
 
   function errorMessage(error) {
     switch (error?.code) {
+      case 'auth/invalid-api-key': return 'Firebase rejected the web API key. Check firebase-config.js.';
+      case 'auth/unauthorized-domain': return 'Add localhost to Firebase Authentication → Settings → Authorized domains.';
+      case 'auth/operation-not-allowed': return 'Enable this sign-in method in Firebase Authentication → Sign-in method.';
       case 'auth/network-request-failed': return 'Could not reach Firebase. Check your connection and try again.';
-      case 'auth/too-many-requests': return 'Too many attempts. Try again later.';
-      case 'auth/operation-not-allowed': return 'Email and password sign-in is disabled in Firebase.';
-      default: return 'Sign-in failed. Check your email and password and try again.';
+      case 'auth/popup-blocked': return 'Allow pop-ups for this local site, then try Google sign-in again.';
+      case 'auth/popup-closed-by-user': return 'Google sign-in was cancelled.';
+      case 'auth/email-already-in-use': return 'This email already has an account. Choose Sign in.';
+      case 'auth/weak-password': return 'Choose a password with at least 6 characters.';
+      case 'auth/invalid-credential':
+      case 'auth/user-not-found':
+      case 'auth/wrong-password': return 'Email or password is incorrect. Choose Create account if you are new.';
+      default: return 'Could not sign in. Check your details and Firebase settings, then try again.';
     }
   }
 
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (!auth || submit.disabled) return;
+  async function runAuth(action, loadingText) {
+    if (!auth || !authReady) return;
     setBusy(true);
-    status.textContent = 'Signing in…';
+    status.textContent = loadingText;
     try {
-      await firebase.signInWithEmailAndPassword(auth, email.value.trim(), password.value);
+      await action();
       status.textContent = '';
     } catch (error) {
       status.textContent = errorMessage(error);
     } finally {
       setBusy(false);
     }
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    runAuth(() => firebase.signInWithEmailAndPassword(auth, email.value.trim(), password.value), 'Signing in…');
   });
 
-  reset.onclick = async () => {
-    if (!auth || !email.reportValidity()) return;
-    setBusy(true);
-    const confirmation = 'If an account exists for that address, you’ll receive a password reset email.';
-    try {
-      await firebase.sendPasswordResetEmail(auth, email.value.trim());
-      status.textContent = confirmation;
-    } catch (error) {
-      status.textContent = error?.code === 'auth/user-not-found'
-        ? confirmation : 'Could not request a reset. Try again later.';
-    } finally {
-      setBusy(false);
-    }
-  };
+  createButton.addEventListener('click', () => {
+    if (!form.reportValidity()) return;
+    runAuth(() => firebase.createUserWithEmailAndPassword(auth, email.value.trim(), password.value), 'Creating account…');
+  });
 
-  signOutButton.onclick = async () => {
-    if (!auth) {
-      location.reload();
-      return;
-    }
+  googleButton.addEventListener('click', () => {
+    runAuth(() => firebase.signInWithPopup(auth, googleProvider), 'Opening Google sign-in…');
+  });
+
+  signOutButton.addEventListener('click', async () => {
     signOutButton.disabled = true;
     try {
       await firebase.signOut(auth);
@@ -103,7 +96,7 @@
       message.textContent = 'Could not sign out. Try again.';
       signOutButton.disabled = false;
     }
-  };
+  });
 
   async function initialize() {
     if (config === null) {
@@ -122,7 +115,7 @@
       return;
     }
     if (location.protocol === 'file:') {
-      status.textContent = 'Open Credora through a local web server to sign in.';
+      status.textContent = 'Open this page with Live Server to sign in.';
       return;
     }
     try {
@@ -132,21 +125,23 @@
       ]);
       firebase = authModule;
       auth = firebase.getAuth(appModule.initializeApp(config));
+      googleProvider = new firebase.GoogleAuthProvider();
       await firebase.setPersistence(auth, firebase.browserSessionPersistence);
       firebase.onAuthStateChanged(auth, user => {
-        if (user) {
-          openWorkspace(user);
-        } else if (workspaceOpen) {
+        authReady = true;
+        setBusy(false);
+        status.textContent = '';
+        signOutButton.disabled = false;
+        if (user) showWorkspace(user);
+        else {
           get('workspace').hidden = true;
-          clearConversation();
-          location.reload();
-        } else {
-          status.textContent = '';
-          setBusy(false);
+          get('authScreen').hidden = false;
         }
       });
-    } catch {
-      status.textContent = 'Could not initialize Firebase sign-in. Check the configuration and connection.';
+    } catch (error) {
+      status.textContent = error?.code === 'auth/invalid-api-key'
+        ? 'Firebase rejected the web API key. Copy Web app config from Project settings → General.'
+        : errorMessage(error);
     }
   }
 

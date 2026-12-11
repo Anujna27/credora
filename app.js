@@ -1,61 +1,95 @@
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const demoSources=[{title:'UPI Customer Help Guide',page:12,text:'“Where a UPI transaction is unsuccessful and the customer’s account has been debited, the amount should be credited back within one working day. If the reversal is not received, the customer may raise a complaint with the bank, providing the transaction reference number.”',score:.92,section:'UPI reversals',version:'Demo v1'},{title:'Failed Transaction Policy',page:4,text:'“Customers may report failed payment transactions through official bank support. Include transaction date, amount and reference number where available.”',score:.84,section:'Failed transactions',version:'Demo v1'}];
-let lastQuestion='',lastContext=[],answerReady=false;
-const goldenCases=[{question:'What should I do if my UPI payment failed but my account was debited?',source:'UPI Customer Help Guide · page 12'},{question:'How long should I wait for a failed UPI reversal?',source:'UPI Customer Help Guide · page 12'},{question:'What details should I include in a failed payment complaint?',source:'Failed Transaction Policy · page 4'}];
-function notify(text){const el=$('#thanks');if(el){el.textContent=text;setTimeout(()=>el.textContent='',2600)}}
-function setAnswerText(text) {
-  const host = $('#answerBody');
-  host.replaceChildren();
-  for (const paragraph of String(text || '').split(/\r?\n(?:\r?\n)+/)) {
-    if (!paragraph.trim()) continue;
-    const element = document.createElement('p');
-    element.textContent = paragraph;
-    host.append(element);
+const $ = selector => document.querySelector(selector);
+const $$ = selector => [...document.querySelectorAll(selector)];
+const sampleSources = [
+  {
+    title: 'UPI Customer Help Guide', page: 12, section: 'UPI reversals', score: 0.92,
+    text: 'If a UPI transaction is unsuccessful and the account was debited, the amount should be credited back within one working day. If the reversal is not received, the customer may raise a complaint with the bank.'
+  },
+  {
+    title: 'Failed Transaction Policy', page: 4, section: 'Failed transactions', score: 0.84,
+    text: 'Customers may report failed payment transactions through official bank support. Include the transaction date, amount and reference number where available.'
   }
+];
+let currentSources = [];
+let sourceTrigger;
+
+function setAnswer(text) {
+  const body = $('#answerBody');
+  body.replaceChildren();
+  String(text || '').split(/\r?\n(?:\r?\n)+/).filter(part => part.trim()).forEach(part => {
+    const paragraph = document.createElement('p');
+    paragraph.textContent = part;
+    body.append(paragraph);
+  });
 }
-function renderSources(chunks) {
+
+function selectSource(index) {
+  const source = currentSources[index];
+  if (!source) return;
+  $('#doc').textContent = source.document_title || source.title || 'Source document';
+  $('#page').textContent = 'Page ' + (source.page ?? source.page_number ?? '—');
+  $('#quote').textContent = source.text || source.passage || 'No passage was returned for this source.';
+  $$('.src').forEach((button, i) => button.classList.toggle('selected', i === index));
+}
+
+function updateSources(sources) {
+  currentSources = Array.isArray(sources) ? sources : [];
   const list = $('#sourceList');
   list.replaceChildren();
-  chunks.forEach((chunk, index) => {
+  currentSources.forEach((source, index) => {
     const button = document.createElement('button');
+    button.type = 'button';
     button.className = 'src';
-    button.dataset.id = String(index);
     const title = document.createElement('strong');
-    title.textContent = chunk.document_title || chunk.title || chunk.document_id || 'Source document';
-    const meta = document.createElement('small');
-    meta.textContent = (chunk.section || 'Banking policy') + ' · Page ' + (chunk.page ?? chunk.page_number ?? '—');
-    button.append(title, meta);
-    button.onclick = () => showSource(index);
+    title.textContent = source.document_title || source.title || 'Source document';
+    const detail = document.createElement('small');
+    detail.textContent = (source.section || 'Banking policy') + ' · Page ' + (source.page ?? source.page_number ?? '—');
+    button.append(title, detail);
+    button.addEventListener('click', () => selectSource(index));
     list.append(button);
   });
-  const count = chunks.length;
-  $('.source-count').textContent = count + (count === 1 ? ' source used' : ' sources used');
+  const count = currentSources.length;
   $('#evidenceCount').textContent = count + (count === 1 ? ' supporting passage' : ' supporting passages');
+  $('.source-count').textContent = count + (count === 1 ? ' source' : ' sources');
   $('#copy').disabled = count === 0;
-}
-function updateInspector(chunks){if(!Array.isArray(chunks))return;lastContext=chunks;renderSources(chunks);const host=$('#retrievalRows');host.replaceChildren();if(!chunks.length){const empty=document.createElement('div');empty.className='retrieval-row';empty.textContent='No supporting passages returned for this answer.';host.append(empty);$('#doc').textContent='No source selected';$('#page').textContent='PAGE —';$('#quote').textContent='The answer service did not return cited source text.';return}chunks.forEach((c,i)=>{const row=document.createElement('div');row.className='retrieval-row';const id=document.createElement('b'),info=document.createElement('span'),score=document.createElement('i');id.textContent=c.chunk_id||('Chunk '+String(i+1).padStart(2,'0'));info.textContent=(c.document_title||c.title||c.document_id||'Source document')+' · page '+(c.page??c.page_number??'—')+(c.section?' · '+c.section:'');const n=Number(c.retrieval_score??c.score);score.textContent=Number.isFinite(n)?n.toFixed(2):'—';row.title='Version: '+(c.document_version||c.version||'unspecified')+' · Access: '+(c.access_classification||c.access_level||'unspecified');row.append(id,info,score);host.append(row)});const details=$('#sources .inspector');if(details)details.open=true;showSource(0)}
-function showSource(index){const c=lastContext[index];if(!c)return;$('#doc').textContent=c.document_title||c.title||c.document_id||'Source document';$('#page').textContent='PAGE '+(c.page??c.page_number??'—');$('#quote').textContent=c.text||c.passage||'No exact passage was returned for this source.';$$('.src[data-id]').forEach((x,i)=>x.classList.toggle('selected',i===index))}
-let sourceTrigger;
-function showSources(event) {
-  sourceTrigger = event.currentTarget;
-  $('#sources').classList.add('open');
-  $('#mobileSources').setAttribute('aria-expanded', 'true');
-  if (window.matchMedia('(max-width: 960px)').matches) {
-    $('#closeSources').focus();
-  } else {
-    $('#sources').focus();
+  if (count) selectSource(0);
+  else {
+    $('#doc').textContent = 'No source available';
+    $('#page').textContent = 'Page —';
+    $('#quote').textContent = 'This answer has not returned a supporting passage.';
   }
+  const rows = $('#retrievalRows');
+  rows.replaceChildren();
+  currentSources.forEach((source, index) => {
+    const row = document.createElement('div');
+    row.className = 'retrieval-row';
+    const title = document.createElement('span');
+    title.textContent = (source.document_title || source.title || 'Source') + ' · Page ' + (source.page ?? source.page_number ?? '—');
+    const score = document.createElement('i');
+    const value = Number(source.retrieval_score ?? source.score);
+    score.textContent = Number.isFinite(value) ? value.toFixed(2) : String(index + 1);
+    row.append(title, score);
+    rows.append(row);
+  });
 }
+
+function openSources(event) {
+  sourceTrigger = event.currentTarget;
+  const panel = $('#sources');
+  panel.classList.add('open');
+  if (window.matchMedia('(max-width: 800px)').matches) $('#closeSources').focus();
+  else panel.focus();
+}
+
 function closeSources() {
-  if (!$('#sources').classList.contains('open')) return;
   $('#sources').classList.remove('open');
-  $('#mobileSources').setAttribute('aria-expanded', 'false');
   sourceTrigger?.focus();
 }
-$('#view').onclick = $('#nav').onclick = $('#mobileSources').onclick = showSources;
-$('#closeSources').onclick = closeSources;
+
+$('#view').addEventListener('click', openSources);
+$('#closeSources').addEventListener('click', closeSources);
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !$('dialog[open]')) closeSources();
+  if (event.key === 'Escape' && $('#sources').classList.contains('open')) closeSources();
 });
 $('#draft').onclick=()=>{$('#modal').showModal();fillDraft()};$('#close').onclick=()=>$('#modal').close();['date','ref','bank'].forEach(id=>$('#'+id).addEventListener('input',fillDraft));
 function fillDraft() {
@@ -97,51 +131,48 @@ $$('[data-rating]').forEach(button => button.onclick = async () => {
     notify('Ask a question first to rate the answer');
     return;
   }
-  const record = {
-    rating: button.dataset.rating,
-    question: lastQuestion,
-    retrieved_context: lastContext,
-    created_at: new Date().toISOString(),
-  };
+});
+
+$('#newChat').addEventListener('click', () => {
+  try { sessionStorage.removeItem('credora_conversation_id'); } catch { /* Storage can be unavailable. */ }
+  $('#userQuestion').hidden = true;
+  $('.badge').textContent = 'Ready';
+  setAnswer('Ask a question about a bank policy or service to see a cited answer here.');
+  updateSources([]);
+  $('#q').focus();
+});
+
+$('#ask').addEventListener('submit', async event => {
+  event.preventDefault();
+  const input = $('#q');
+  const question = input.value.trim();
+  if (!question) return;
+  input.value = '';
+  $('#userQuestion').hidden = false;
+  $('#userQuestion').querySelector('p').textContent = question;
+  $('.badge').textContent = 'Searching';
+  const send = $('#ask button');
+  send.disabled = true;
+  setAnswer('Checking the available banking guidance…');
+  updateSources([]);
   try {
-    const response = await window.credoraApiFetch('/api/feedback', {
+    const response = await window.credoraApiFetch('/api/ask', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(record),
+      body: JSON.stringify({ question, conversation_id: sessionStorage.getItem('credora_conversation_id') || undefined, mode: 'customer' })
     });
-    if (!response.ok) throw new Error('Feedback unavailable');
-    notify('Feedback saved');
+    if (!response.ok) throw new Error('Answer service unavailable');
+    const data = await response.json();
+    if (data.conversation_id) sessionStorage.setItem('credora_conversation_id', data.conversation_id);
+    setAnswer(data.answer || 'There is not enough supporting information in the available documents to answer that.');
+    updateSources(data.chunks || data.retrieved_chunks || data.citations || []);
+    $('.badge').textContent = data.evidence_status || data.state || 'Sources checked';
   } catch {
-    notify('Feedback could not be saved');
+    $('.badge').textContent = 'Example only';
+    setAnswer('The answer service is not connected yet. This page can show the sample response, but new questions need the Credora backend.');
+  } finally {
+    send.disabled = false;
   }
 });
-$('#mobileNew').onclick = () => $('#newChat').click();
-$('#newChat').addEventListener('click', () => {
-  sessionStorage.removeItem('credora_conversation_id');
-  updateInspector([]);
-  $('#evidenceStatus').textContent = 'Waiting for a question';
-});
-$('#ask').addEventListener('submit', async () => {
-  // Read the input before the existing submit handler clears it.
-  if (!$('#q').value.trim()) return;
-  updateInspector([]);
-  $('#evidenceStatus').textContent = 'Searching';
-}, { capture: true });
-new MutationObserver(() => {
-  $('#evidenceStatus').textContent = $('.badge').textContent;
-}).observe($('.badge'), { childList: true });
 
-const sampleChunks = demoSources.map((source, index) => ({
-  chunk_id: 'demo-' + (index + 1),
-  document_title: source.title,
-  page: source.page,
-  section: source.section,
-  version: source.version,
-  access_classification: 'Customer',
-  retrieval_score: source.score,
-  text: source.text,
-}));
-lastQuestion = $('#userQuestion p').textContent;
-updateInspector(sampleChunks);
-$('#sources .inspector').open = false;
-answerReady = true;
+updateSources(sampleSources);
