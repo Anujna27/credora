@@ -1,0 +1,39 @@
+"""Centralized environment-based configuration for the Answer Generation Engine."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class AnswerEngineConfig:
+    """Configuration loaded from environment variables. Never hardcodes secrets."""
+
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-2.5-flash"
+    gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
+    timeout_seconds: float = 20.0
+    temperature: float = 0.1
+    max_output_tokens: int = 1200
+    min_retrieval_score: float = 0.35
+    high_relevance_score: float = 0.70
+    log_level: str = "INFO"
+
+    @classmethod
+    def from_env(cls) -> "AnswerEngineConfig":
+        """Load configuration from environment variables."""
+        return cls(
+            gemini_api_key=os.getenv("GEMINI_API_KEY") or None,
+            gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+            gemini_base_url=os.getenv(
+                "GEMINI_BASE_URL",
+                "https://generativelanguage.googleapis.com/v1beta",
+            ),
+            timeout_seconds=float(os.getenv("GEMINI_TIMEOUT_SECONDS", "20.0")),
+            temperature=float(os.getenv("GEMINI_TEMPERATURE", "0.1")),
+            max_output_tokens=int(os.getenv("GEMINI_MAX_OUTPUT_TOKENS", "1200")),
+            min_retrieval_score=float(os.getenv("MIN_RETRIEVAL_SCORE", "0.35")),
+            high_relevance_score=float(os.getenv("HIGH_RETRIEVAL_SCORE", "0.70")),
+            log_level=os.getenv("LOG_LEVEL", "INFO"),
+        )
