@@ -1,0 +1,12 @@
+.env
+backend/.env
+backend/data/metadata.json
+backend/data/uploads/
+backend/data/processed/
+backend/data/indexes/
+backend/api_smoke_data/
+backend/server_smoke_data/
+backend/security_smoke_data/
+__pycache__/
+*.py[cod]
+.pytest_cache/

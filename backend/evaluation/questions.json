@@ -1,0 +1,17 @@
+[
+  {"question":"What documents are needed for a home loan application?","expected_document":"SYN-HOME-LOAN-001","expected_terms":["income proof"]},
+  {"question":"What minimum age is stated for a home loan applicant?","expected_document":"SYN-HOME-LOAN-001","expected_terms":["18 years old"]},
+  {"question":"What happens if home loan income proof is incomplete?","expected_document":"SYN-HOME-LOAN-001","expected_terms":["pending"]},
+  {"question":"What condition applies to the savings account monthly maintenance charge?","expected_document":"SYN-SAVINGS-FEES-001","expected_terms":["average monthly balance"]},
+  {"question":"What balance threshold is described for no monthly maintenance charge?","expected_document":"SYN-SAVINGS-FEES-001","expected_terms":["1,000"]},
+  {"question":"What optional savings account services may have separate charges?","expected_document":"SYN-SAVINGS-FEES-001","expected_terms":["replacement instruments"]},
+  {"question":"What should a customer do when a UPI transaction fails after money is deducted?","expected_document":"SYN-UPI-FAIL-001","expected_terms":["transaction reference number"]},
+  {"question":"What details belong in a failed UPI transaction complaint?","expected_document":"SYN-UPI-FAIL-001","expected_terms":["registered mobile number"]},
+  {"question":"How should an unrecognized UPI transaction be reported?","expected_document":"SYN-UPI-FAIL-001","expected_terms":["immediately"]},
+  {"question":"Which documents are examples of identity proof for KYC?","expected_document":"SYN-KYC-001","expected_terms":["passport"]},
+  {"question":"What happens when KYC documentation is incomplete?","expected_document":"SYN-KYC-001","expected_terms":["onboarding remains pending"]},
+  {"question":"What is required when the identity document does not establish current address?","expected_document":"SYN-KYC-001","expected_terms":["address document"]},
+  {"question":"How can a customer raise a banking complaint?","expected_document":"SYN-GRIEVANCE-001","expected_terms":["branch"]},
+  {"question":"What should a customer keep after registering a complaint?","expected_document":"SYN-GRIEVANCE-001","expected_terms":["complaint reference"]},
+  {"question":"What is the escalation procedure for an unresolved complaint?","expected_document":"SYN-GRIEVANCE-001","expected_terms":["next approved grievance level"]}
+]

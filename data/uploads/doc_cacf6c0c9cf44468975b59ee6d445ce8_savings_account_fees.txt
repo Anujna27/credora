@@ -1,0 +1,28 @@
+SYNTHETIC DEMONSTRATION DOCUMENT — NOT AN OFFICIAL BANK POLICY OR REGULATORY CIRCULAR.
+
+Document title: Savings Account Fees and Charges
+Document ID: SYN-SAVINGS-FEES-001
+Version: 2025.1
+Effective date: 2025-02-01
+Issuing authority: Synthetic PolicyMesh Demonstration Bank
+Product/category: Savings account / fees and charges
+
+1. Scope
+
+This synthetic schedule gives example savings-account charges for retrieval demonstrations. Actual charges must be confirmed through the bank's approved customer communication.
+
+2. Monthly maintenance charge
+
+2.1 Balance condition
+No monthly maintenance charge applies when the account maintains the stated average monthly balance of at least 1,000 currency units. A balance below that threshold may attract the synthetic minimum-balance charge shown in the applicable account schedule.
+
+2.2 Exceptions
+The charge does not apply to an account type that has an explicitly documented fee waiver. A waiver must be visible in the account terms; customers should not infer a waiver from a verbal statement.
+
+3. Service charges
+
+Customers may see separate charges for optional services, replacement instruments or transactions outside the included limits. Each charge must be disclosed before the service is requested where the channel supports advance disclosure.
+
+4. Demonstration source note
+
+This is synthetic demonstration data and is not an official fee schedule or regulatory circular.

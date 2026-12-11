@@ -1,0 +1,32 @@
+SYNTHETIC DEMONSTRATION DOCUMENT — NOT AN OFFICIAL BANK POLICY OR REGULATORY CIRCULAR.
+
+Document title: Failed UPI Transaction Procedure
+Document ID: SYN-UPI-FAIL-001
+Version: 2025.1
+Effective date: 2025-03-01
+Issuing authority: Synthetic PolicyMesh Demonstration Bank
+Product/category: UPI / transaction support
+
+1. Purpose
+
+This synthetic procedure explains the information a customer should provide when a UPI payment fails or the account is debited without the recipient receiving funds.
+
+2. First checks
+
+2.1 Status and time
+The customer should check the transaction status, note the transaction date and time, and retain the UPI transaction reference number. The customer should not share a PIN, password or one-time password in a complaint.
+
+2.2 Debit without successful credit
+If money was deducted but the transaction shows failed or the recipient was not credited, the customer should wait for the status to update according to the applicable service process and then raise a complaint if the debit is not reversed.
+
+3. Complaint details
+
+The complaint should include the registered mobile number, transaction reference number, amount, date and time, payer and payee details where available, and a concise description of what happened. Screenshots may be attached after removing unrelated personal information.
+
+4. Disputed transactions and escalation
+
+If the customer does not recognize the transaction, the customer should report it immediately through the approved support channel and secure the account. A failed transaction complaint and an unauthorized-transaction complaint must be described accurately because they follow different review paths.
+
+5. Demonstration source note
+
+This is synthetic demonstration data for retrieval tests. It is not an official payment-system procedure or regulatory instruction.
