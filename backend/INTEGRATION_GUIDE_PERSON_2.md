@@ -6,7 +6,7 @@
 
 The endpoint returns evidence only. It does not generate an answer, assign answer confidence, or decide whether the evidence is sufficient for a final response.
 
-In local development, the caller role is supplied through `X-PolicyMesh-Role`. This header is disabled as an authorization source when `APP_ENV=production`; replace the middleware with the project's authenticated caller context before production use.
+Every request must include `X-Service-Token: <INTERNAL_SERVICE_TOKEN>`. In local development, the caller role may additionally be supplied through `X-PolicyMesh-Role`. The service token establishes trusted service identity; it does not grant document access. Replace the development role middleware with the project's authenticated user context before production use.
 
 ## Request
 
@@ -87,16 +87,20 @@ The response shape is stable, but values are examples of the schema. Person 2 mu
 
 An unknown or filtered-out question returns HTTP 200 with `results: []` and `retrieval_metadata.evidence_empty: true`. Person 2 should use that state to implement grounded refusal behavior.
 
-Invalid JSON, empty queries, or out-of-range limits return HTTP 422. Invalid uploads return HTTP 400 or 413. Unauthorized documents are filtered before response serialization and are not included in error details.
+Missing or invalid service tokens return HTTP 401. If development is running without `INTERNAL_SERVICE_TOKEN`, the protected endpoint returns HTTP 503. In production, the application refuses to start without the token. Invalid JSON, empty queries, or out-of-range limits return HTTP 422. Invalid uploads return HTTP 400 or 413. Unauthorized documents are filtered before response serialization and are not included in error details.
 
 ## Python example
 
 ```python
+import os
 import requests
 
 response = requests.post(
     "http://127.0.0.1:8000/internal/retrieve",
-    headers={"X-PolicyMesh-Role": "customer"},
+    headers={
+        "X-Service-Token": os.environ["INTERNAL_SERVICE_TOKEN"],
+        "X-PolicyMesh-Role": "customer",  # development role context only
+    },
     json={
         "query": "What should I do if a UPI payment fails after debit?",
         "top_k": 5,

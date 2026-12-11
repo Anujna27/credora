@@ -26,3 +26,7 @@ This host is 64-bit Windows Python 3.14.7. Torch 2.15.0, PyMuPDF 1.28.2, and FAI
 For a full native setup, use an isolated Python 3.11 or 3.12 x64 environment on a machine where the organization permits these native package DLLs, then install `requirements.txt`. No alternate Python interpreter is installed on the current host, so a compatible isolated installation could not be tested here.
 
 Run tests with `python -m pytest backend/tests -q`.
+
+## Internal service authentication
+
+Set `INTERNAL_SERVICE_TOKEN` in the local environment or `.env` file before calling `POST /internal/retrieve`. The value is a shared service secret and must not be committed, logged, exposed to a browser, or placed in request JSON. Send it as `X-Service-Token`. Missing or invalid tokens return HTTP 401; an unconfigured development server returns HTTP 503; production startup fails if the setting is missing.
